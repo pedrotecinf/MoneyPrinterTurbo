@@ -164,15 +164,15 @@ def test_loomloom_model_reference_prices_match_known_models_and_ignore_new_ones(
     exec(compile(module, str(WEBUI_MAIN), "exec"), namespace)
 
     known_models = (
-        ("google/veo3.1-fast-preview", "Veo3.1-fast", "￥0.700/秒"),
-        ("", "通义万相2.2-文生视频-Fast-Lora", "￥0.350–0.770/条"),
-        ("", "即梦3.0-文生视频-720P", "￥0.230/秒"),
-        ("", "即梦3.0Pro-视频", "￥1.000/秒"),
-        ("", "Veo3", "￥1.400/秒"),
-        ("", "Veo3.1", "￥1.400/秒"),
-        ("", "KlingV2", "￥10.00–20.00/条"),
-        ("", "Kling V2.1 Master", "￥10.00–20.00/条"),
-        ("", "ViduQ3-Pro", "￥0.440–1.000/秒"),
+        ("google/veo3.1-fast-preview", "Veo3.1-fast", "CNY 0,700/s"),
+        ("", "通义万相2.2-文生视频-Fast-Lora", "CNY 0,350 a 0,770/vídeo"),
+        ("", "即梦3.0-文生视频-720P", "CNY 0,230/s"),
+        ("", "即梦3.0Pro-视频", "CNY 1,000/s"),
+        ("", "Veo3", "CNY 1,400/s"),
+        ("", "Veo3.1", "CNY 1,400/s"),
+        ("", "KlingV2", "CNY 10,00 a 20,00/vídeo"),
+        ("", "Kling V2.1 Master", "CNY 10,00 a 20,00/vídeo"),
+        ("", "ViduQ3-Pro", "CNY 0,440 a 1,000/s"),
     )
     unknown = SimpleNamespace(model_id="future/model", display_name="Future Model")
 

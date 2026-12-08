@@ -31,7 +31,7 @@
       const content = template.content.querySelector("main");
       content.querySelector("img").src = icon;
       status = content.querySelector("#status");
-      status.textContent = "正在加载工作台…";
+      status.textContent = "Carregando o espaço de trabalho…";
       englishStatus = content.querySelector("#status-en");
       englishStatus.textContent = "Loading your workspace…";
 
@@ -53,11 +53,11 @@
     if (!status) {
       return;
     }
-    status.textContent = "工作台加载时间较长，可以继续等待或重试。";
+    status.textContent = "O carregamento está demorando mais que o normal. Você pode esperar ou recarregar.";
     englishStatus.textContent = "Loading is taking longer than expected. You can wait or reload.";
     const retry = document.createElement("button");
     retry.type = "button";
-    retry.textContent = "重新加载 / Reload";
+    retry.textContent = "Recarregar / Reload";
     retry.addEventListener("click", () => location.reload());
     status.parentElement.after(retry);
   }

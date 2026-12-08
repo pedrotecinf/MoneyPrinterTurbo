@@ -1,11 +1,11 @@
-# 诊断日志
+# Log de diagnóstico
 
-在 WebUI 的 **设置 → 界面设置 → 诊断日志** 中选择日志等级，按需开启
-**记录 API 请求参数**，点击 **应用日志设置**。设置立即作用于当前服务，
-包括正在运行任务的后续日志；同一服务的所有浏览器会话共用该设置。
-开启「隐藏日志」只隐藏界面日志，不会关闭终端输出。
+Na WebUI, em **Configurações → Configurações da interface → Log de diagnóstico**, escolha o nível de log, ative
+**Rastrear parâmetros das solicitações à API** se precisar e clique em **Aplicar configurações de log**. A configuração vale na hora para o serviço atual,
+inclusive para os próximos logs das tarefas em andamento. Todas as sessões de navegador do mesmo serviço compartilham essa configuração.
+Ativar "Ocultar log" só esconde o log da interface; a saída no terminal continua.
 
-API、CLI 和 WebUI 使用相同的配置：
+A API, a CLI e a WebUI usam a mesma configuração:
 
 ```toml
 [diagnostics]
@@ -13,28 +13,28 @@ log_level = "INFO"
 log_requests = false
 ```
 
-`log_level` 可选 TRACE、DEBUG、INFO、SUCCESS、WARNING、ERROR、CRITICAL。
-省略时沿用原来的顶层 `log_level`，默认 DEBUG。手工修改文件后需要重启，
-WebUI 的「应用」只即时更新当前进程，不会远程修改其它 API 或 CLI 进程。
+`log_level` aceita TRACE, DEBUG, INFO, SUCCESS, WARNING, ERROR e CRITICAL.
+Se for omitido, vale o `log_level` antigo do nível superior, que por padrão é DEBUG. Depois de editar o arquivo à mão é preciso reiniciar.
+O "Aplicar" da WebUI só atualiza na hora o processo atual; ele não altera remotamente outros processos da API ou da CLI.
 
-请求追踪是独立开关，在 ERROR 等级下也能开启。它默认关闭，记录内容为：
+O rastreamento de requisições é uma chave independente e pode ser ativado até no nível ERROR. Ele vem desligado por padrão e registra:
 
-- 请求 ID、HTTP 方法、脱敏地址、经过长度限制的请求参数。
-- 返回状态（可取得时）、耗时，或失败的异常类型。
-- LLM SDK 调用参数。此处是 SDK 的输入，不是 SDK 最终发送的原始 JSON；
-  SDK 内部自动重试不会逐次显示。流式请求的耗时只统计到取得响应或流对象，
-  不包含后续下载时间。
+- ID da requisição, método HTTP, endereço anonimizado e parâmetros da requisição com limite de tamanho.
+- Status da resposta (quando disponível) e tempo gasto, ou o tipo da exceção em caso de falha.
+- Parâmetros das chamadas ao SDK do LLM. Isso é a entrada do SDK, não o JSON bruto que o SDK acaba enviando;
+  as novas tentativas automáticas internas do SDK não aparecem uma a uma. Em requisições com streaming, o tempo só conta até obter a resposta ou o objeto de stream,
+  sem incluir o download que vem depois.
 
-覆盖项目显式使用 `requests` 的素材、视频、语音、发布及登录等请求，以及
-OpenAI 兼容、Azure OpenAI、Qwen、Gemini 和 LiteLLM 文案调用。
-不捕获浏览器自身的网络流量、入站 API 正文、CLI 子进程、Edge TTS WebSocket
-或其它 SDK 内部传输。正常应用日志与第三方 SDK 自己的日志等级也不是同一开关。
+A cobertura inclui as requisições feitas explicitamente com `requests` pelo projeto (materiais, vídeo, voz, publicação, login etc.), além das chamadas de texto para
+APIs compatíveis com OpenAI, Azure OpenAI, Qwen, Gemini e LiteLLM.
+Não são capturados o tráfego de rede do próprio navegador, o corpo das requisições recebidas pela API, os subprocessos da CLI, o WebSocket do Edge TTS
+nem outros transportes internos de SDKs. O log normal do app e o nível de log próprio de SDKs de terceiros também não são a mesma chave.
 
-不会记录请求头、响应正文或上传文件内容。密钥、Token、Cookie、密码及签名
-字段会遮盖，URL 查询参数的值统一隐藏，音视频/base64 等内容省略。原始
-非结构化请求体不记录。**提示词和其它业务参数可能出现在日志中**，排查结束后
-请关闭追踪，分享日志前仍需检查其中是否包含私人内容。诊断不会向外部发送日志，
-也不会额外发起、重试或重放请求。
+Cabeçalhos de requisição, corpo das respostas e conteúdo de arquivos enviados não são registrados. Chaves, tokens, cookies, senhas e campos de assinatura
+são mascarados, os valores dos parâmetros de query das URLs são sempre ocultados e conteúdos como áudio, vídeo e base64 são omitidos. Corpos de requisição
+brutos e não estruturados não são registrados. **Prompts e outros parâmetros de negócio podem aparecer no log**: quando terminar a investigação,
+desligue o rastreamento e, antes de compartilhar o log, confira se há conteúdo privado nele. O diagnóstico não envia logs para fora
+nem faz, repete ou reenvia requisições extras.
 
-CLI 日志仍输出到 stderr，stdout 保持机器可读 JSON。WebUI 任务日志沿用现有
-线程归属过滤和条数上限，不会因为切换等级移除正在运行任务的日志处理器。
+O log da CLI continua indo para stderr, e o stdout segue em JSON legível por máquina. O log de tarefas da WebUI mantém o filtro por thread
+e o limite de linhas atuais; trocar o nível não remove os handlers de log das tarefas em andamento.

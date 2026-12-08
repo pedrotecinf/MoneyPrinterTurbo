@@ -136,7 +136,7 @@ class VideoParams(BaseModel):
     custom_audio_file: Optional[str] = (
         None  # Custom audio file path, will ignore TTS and can still use Whisper subtitles
     )
-    video_language: Optional[str] = ""  # auto detect
+    video_language: Optional[str] = "pt-BR"  # "" = auto detect
 
     voice_name: Optional[str] = ""
     voice_volume: Optional[float] = Field(default=1.0, allow_inf_nan=False)
@@ -182,7 +182,7 @@ class VideoParams(BaseModel):
 # TTS, for /videos after the script and terms LLM calls. An empty or
 # whitespace-only voice_name also failed at TTS, after the LLM calls for
 # /videos, with Edge TTS's "Invalid voice ''.".
-DEFAULT_REQUEST_VOICE_NAME = "zh-CN-XiaoxiaoNeural-Female"
+DEFAULT_REQUEST_VOICE_NAME = "pt-BR-FranciscaNeural-Female"
 
 
 def _default_null_request_voice(value: Any) -> Any:

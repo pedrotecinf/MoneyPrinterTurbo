@@ -1,60 +1,60 @@
-# MoneyPrinterTurbo 桌面版
+# MoneyPrinterTurbo para desktop
 
-桌面版使用 Tauri 运行现有的 Streamlit 工作台。应用包内包含 Python、项目依赖、FFmpeg、ffprobe 和默认资源。
+A versão desktop usa o Tauri para rodar a interface Streamlit existente. O pacote do app inclui Python, as dependências do projeto, FFmpeg, ffprobe e os recursos padrão.
 
-| 系统 | 发行包 | 启动方式 |
+| Sistema | Pacote | Como iniciar |
 | --- | --- | --- |
-| macOS 14 或更新版本，Apple Silicon | `MoneyPrinterTurbo-v<版本>-macos-arm64.zip` | 解压后打开 `MoneyPrinterTurbo.app`，也可将它移到「应用程序」。 |
-| Windows x64 | `MoneyPrinterTurbo-v<版本>-windows-x64.zip` | 解压整个目录，双击 `MoneyPrinterTurbo.exe`。日常使用可用普通用户权限。 |
-| Ubuntu 22.04 x64 | `MoneyPrinterTurbo-v<版本>-ubuntu-x64.zip` | 使用 `unzip` 解压后运行目录内的 `bin/mpt-desktop`。 |
+| macOS 14 ou mais recente, Apple Silicon | `MoneyPrinterTurbo-v<versão>-macos-arm64.zip` | Descompacte e abra o `MoneyPrinterTurbo.app`. Você também pode movê-lo para a pasta "Aplicativos". |
+| Windows x64 | `MoneyPrinterTurbo-v<versão>-windows-x64.zip` | Descompacte a pasta inteira e dê um clique duplo em `MoneyPrinterTurbo.exe`. No uso do dia a dia, permissões de usuário comum bastam. |
+| Ubuntu 22.04 x64 | `MoneyPrinterTurbo-v<versão>-ubuntu-x64.zip` | Descompacte com `unzip` e execute o `bin/mpt-desktop` que fica dentro da pasta. |
 
-- macOS 使用系统提供的 WKWebView。
-- Windows 需要系统已有的 WebView2 Runtime。便携包已携带所需的 Visual C++ 运行库。
-- Ubuntu 需要系统的 GTK 3 和 WebKitGTK 4.1 运行库。
-- 云端功能需要网络和相应的 API Key。Whisper 模型权重可在首次使用时下载。Redis、Ollama 和 Kokoro 等服务仅在使用相应功能时需要。
+- No macOS, é usado o WKWebView do próprio sistema.
+- O Windows precisa do WebView2 Runtime já instalado no sistema. O pacote portátil já traz as bibliotecas de runtime do Visual C++ necessárias.
+- O Ubuntu precisa das bibliotecas de runtime do GTK 3 e do WebKitGTK 4.1 do sistema.
+- Os recursos em nuvem precisam de internet e da API Key correspondente. Os pesos do modelo Whisper podem ser baixados no primeiro uso. Serviços como Redis, Ollama e Kokoro só são necessários quando você usa o recurso correspondente.
 
-## 窗口与存储
+## Janela e armazenamento
 
-默认窗口为 1360 × 930 逻辑像素，可用空间较小时会自动缩小。视口宽度达到 1360 像素时显示四列。macOS 关闭窗口后可以从程序坞重新打开，使用 `⌘Q` 退出。Windows 关闭窗口时会提示确认退出。
+A janela padrão tem 1360 × 930 pixels lógicos e diminui automaticamente quando há menos espaço disponível. Quando a largura da área visível chega a 1360 pixels, são exibidas quatro colunas. No macOS, depois de fechar a janela, você pode reabri-la pelo Dock; use `⌘Q` para sair. No Windows, ao fechar a janela, o app pede confirmação para sair.
 
-视频成品、素材缓存和临时文件默认存放在「文档」下的 `MoneyPrinterTurbo/storage`。可在「设置 → 常规」打开或更改存储目录。更改在重启后生效，已有文件保留在原目录。应用设置和启动日志 `backend.log` 位于各平台的用户数据目录。开发测试可通过绝对路径 `MPT_HOME` 指定独立的数据目录。
+Os vídeos finalizados, o cache de materiais e os arquivos temporários ficam, por padrão, em `MoneyPrinterTurbo/storage` dentro da pasta "Documentos". Você pode abrir ou alterar a pasta de armazenamento em "Configurações → Geral". A alteração vale depois de reiniciar, e os arquivos existentes continuam na pasta original. As configurações do app e o log de inicialização `backend.log` ficam na pasta de dados do usuário de cada plataforma. Para desenvolvimento e testes, você pode apontar uma pasta de dados separada definindo `MPT_HOME` com um caminho absoluto.
 
-## 从源码构建
+## Build a partir do código-fonte
 
-从项目根目录执行命令。各平台都需要 uv 和 Rust 1.90 或更新版本。
+Execute os comandos a partir da raiz do projeto. Todas as plataformas precisam de uv e de Rust 1.90 ou mais recente.
 
 ### macOS
 
-需要 Xcode 命令行工具、Tauri CLI 2 和可在 macOS 14 上运行的独立 arm64 `ffprobe`。构建使用 Python 锁文件中 `imageio-ffmpeg` 自带的 `ffmpeg`。
+Requer as Command Line Tools do Xcode, o Tauri CLI 2 e um `ffprobe` arm64 independente que rode no macOS 14. O build usa o `ffmpeg` que vem com o `imageio-ffmpeg` do lockfile do Python.
 
 ```sh
 MPT_MEDIA_TOOLS_DIRECTORY=/path/to/ffprobe-bin sh desktop/build-macos.sh
 ```
 
-应用生成在 `storage/desktop/target/release/bundle/macos/MoneyPrinterTurbo.app`。本机源码构建使用临时签名。
+O app é gerado em `storage/desktop/target/release/bundle/macos/MoneyPrinterTurbo.app`. Builds locais a partir do código-fonte usam assinatura ad hoc.
 
 ### Windows
 
-需要 Rust 的 `x86_64-pc-windows-msvc` 目标、Visual Studio 的 x64 C++ 工具和可再发行运行库，以及包含 Windows x64 `ffmpeg.exe` 和 `ffprobe.exe` 的目录。在 Visual Studio 的 x64 开发者命令行下运行：
+Requer o target `x86_64-pc-windows-msvc` do Rust, as ferramentas C++ x64 e os pacotes redistribuíveis do Visual Studio, além de uma pasta com `ffmpeg.exe` e `ffprobe.exe` para Windows x64. Execute no prompt de comando do desenvolvedor x64 do Visual Studio:
 
 ```powershell
 powershell -File desktop/build-windows.ps1 -MediaToolsDirectory 'C:\ffmpeg\bin'
 ```
 
-便携目录和 ZIP 生成在 `storage/desktop/windows-x64/dist/`，可用 `-OutputRoot` 指定目录。
+A pasta portátil e o ZIP são gerados em `storage/desktop/windows-x64/dist/`. Use `-OutputRoot` para escolher outra pasta.
 
 ### Ubuntu
 
-需要 C 编译器、pkg-config、zip、GTK 3 和 WebKitGTK 4.1 开发库，以及可在 Ubuntu 22.04 上运行的独立 Linux x64 `ffprobe`。
+Requer um compilador C, pkg-config, zip, as bibliotecas de desenvolvimento do GTK 3 e do WebKitGTK 4.1, além de um `ffprobe` Linux x64 independente que rode no Ubuntu 22.04.
 
 ```sh
 MPT_MEDIA_TOOLS_DIRECTORY=/path/to/ffprobe-bin sh desktop/build-ubuntu.sh
 ```
 
-归档生成在 `storage/desktop/ubuntu/`。
+O arquivo compactado é gerado em `storage/desktop/ubuntu/`.
 
-## 正式发布
+## Release oficial
 
-- macOS 使用 Developer ID Application 签署应用和随包的原生代码，提交 Apple 公证。将公证票据附到 `.app` 后，再生成最终 ZIP。
-- Windows 对最终的 `MoneyPrinterTurbo.exe` 做带时间戳的 Authenticode 签名，验签通过后再生成便携 ZIP。
-- 为各平台最终下载文件生成 SHA-256 校验值。在目标系统上解压并启动发行包，确认工作台和随包媒体工具正常运行。
+- No macOS, assine o app e o código nativo incluído no pacote com Developer ID Application e envie para a notarização da Apple. Anexe o ticket de notarização ao `.app` e só depois gere o ZIP final.
+- No Windows, aplique ao `MoneyPrinterTurbo.exe` final uma assinatura Authenticode com carimbo de data e hora. Depois que a verificação da assinatura passar, gere o ZIP portátil.
+- Gere os checksums SHA-256 dos arquivos finais de download de cada plataforma. Descompacte e abra o pacote no sistema de destino para confirmar que a interface e as ferramentas de mídia incluídas funcionam normalmente.

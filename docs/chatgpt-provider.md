@@ -1,152 +1,152 @@
 # OpenAI - ChatGPT (Native OAuth)
 
-This optional provider registers MoneyPrinterTurbo using OpenAI's official
-[Sign in with ChatGPT flow](https://developers.openai.com/siwc/token-sharing-open-source/sign-in).
-Select **OpenAI - ChatGPT (Native OAuth)** explicitly in LLM settings. Its
-configuration ID is `openai_chatgpt`; it uses the authorized ChatGPT plan through
-public `/v1/models` and `/v1/responses` endpoints without an API key or Codex CLI.
+Este provider opcional registra o MoneyPrinterTurbo usando o
+[fluxo oficial Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) da OpenAI.
+Selecione **OpenAI - ChatGPT (Native OAuth)** explicitamente nas configurações do LLM. O
+ID de configuração é `openai_chatgpt`; ele usa o plano do ChatGPT autorizado pelos
+endpoints públicos `/v1/models` e `/v1/responses`, sem API key nem Codex CLI.
 
-## Compatibility and eligibility
+## Compatibilidade e elegibilidade
 
-The existing **OpenAI - Codex** (`openai_codex`) provider keeps its device-code
-sign-in, model catalog, configuration keys and credentials. Upgrading does not
-select native OAuth, reinterpret device credentials, or require existing Codex
-users to sign in again. The two providers have independent model settings.
+O provider **OpenAI - Codex** (`openai_codex`) que já existe mantém o login por código
+de dispositivo, o catálogo de modelos, as chaves de configuração e as credenciais. A atualização não
+seleciona o OAuth nativo, não reinterpreta as credenciais de dispositivo e não obriga quem já usa o Codex
+a fazer login de novo. Os dois providers têm configurações de modelo independentes.
 
-Native OAuth requires an eligible account/workspace and permission to use its
-ChatGPT plan. An account that works with the device-code provider may be unable
-to authorize this separate flow. A consent page with disabled Continue cannot
-necessarily be fixed by signing in again. Do not infer eligibility from the plan
-name alone or treat a single account's result as applying to all Free accounts.
-See OpenAI's [eligibility and recovery guidance](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery).
+O OAuth nativo exige uma conta/workspace elegível e permissão para usar o plano do
+ChatGPT dela. Uma conta que funciona com o provider de código de dispositivo pode não conseguir
+autorizar este fluxo separado. Uma página de consentimento com o botão Continuar desativado
+não necessariamente se resolve com um novo login. Não deduza a elegibilidade só pelo nome
+do plano nem considere que o resultado de uma conta vale para todas as contas Free.
+Veja as [orientações de elegibilidade e recuperação](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery) da OpenAI.
 
-If native authorization is unavailable, select another provider explicitly.
-Neither authorization nor inference failures switch to Codex or API-key billing.
-Native sign-in, cancellation and disconnect never modify device-flow credentials.
+Se a autorização nativa não estiver disponível, selecione outro provider explicitamente.
+Nem falhas de autorização nem falhas de inferência trocam para o Codex ou para cobrança por API key.
+Login, cancelamento e desconexão nativos nunca alteram as credenciais do fluxo de dispositivo.
 
-## Local sign-in
+## Login local
 
-1. Run MoneyPrinterTurbo and select **OpenAI - ChatGPT (Native OAuth)**.
-2. Choose **Continue with ChatGPT**, then open the OpenAI authorization page.
-3. Sign in and authorize this application. The browser returns to a temporary
-   `http://127.0.0.1:<port>/auth/callback` listener owned by the Python process.
-4. Return to settings, select an account-listed model, and test the connection
-   or generate a script and search terms.
+1. Rode o MoneyPrinterTurbo e selecione **OpenAI - ChatGPT (Native OAuth)**.
+2. Escolha **Continuar com ChatGPT** e abra a página de autorização da OpenAI.
+3. Faça login e autorize este aplicativo. O navegador volta para um listener temporário
+   `http://127.0.0.1:<port>/auth/callback` controlado pelo processo Python.
+4. Volte para as configurações, selecione um modelo listado para a conta e teste a conexão
+   ou gere um roteiro e palavras-chave.
 
-The browser and Python runtime must run on the same computer. This implementation
-has no remote callback forwarding or credential transfer for Docker/remote VMs.
-Selecting native OAuth in a remotely accessed WebUI does not make the callback
-reachable. Use the separately available Codex provider where that flow works,
-or explicitly configure another provider. Voice and video services remain
-separately configured.
+O navegador e o runtime Python precisam rodar no mesmo computador. Esta implementação
+não tem encaminhamento remoto de callback nem transferência de credenciais para Docker/VMs remotas.
+Selecionar o OAuth nativo numa WebUI acessada remotamente não torna o callback
+alcançável. Use o provider Codex, disponível à parte, onde esse fluxo funcionar,
+ou configure outro provider explicitamente. Os serviços de voz e vídeo continuam
+configurados separadamente.
 
-## Registrations and storage
+## Registros e armazenamento
 
-Initial registration uses `dynamic_agent_client`, the application name and a
-stable installation host ID. Later sign-ins reuse the issued client ID. Each
-attempt uses fresh state, nonce and PKCE. ID-token signatures, issuer, audience,
-expiry, nonce and returning identity are verified. Inference requires the granted
-`chatgpt.tokens.use.direct` scope.
+O registro inicial usa `dynamic_agent_client`, o nome do aplicativo e um
+ID de host estável da instalação. Logins seguintes reutilizam o client ID emitido. Cada
+tentativa usa state, nonce e PKCE novos. São verificados a assinatura do ID token, o emissor, o público,
+a expiração, o nonce e a identidade que retorna. A inferência exige o escopo concedido
+`chatgpt.tokens.use.direct`.
 
-The stores under the runtime root (`MPT_HOME` when set) are separate:
+Os armazenamentos dentro da raiz do runtime (`MPT_HOME`, quando definido) são separados:
 
-| Provider | Credential file | Model configuration |
+| Provider | Arquivo de credenciais | Configuração do modelo |
 | --- | --- | --- |
-| Codex device code | `storage/auth/openai_codex.bin` | `openai_codex_model_name` |
-| ChatGPT native OAuth | `storage/auth/openai_chatgpt.bin` | `openai_chatgpt_model_name` |
+| Codex com código de dispositivo | `storage/auth/openai_codex.bin` | `openai_codex_model_name` |
+| ChatGPT com OAuth nativo | `storage/auth/openai_chatgpt.bin` | `openai_chatgpt_model_name` |
 
-Windows uses user-scoped DPAPI; Unix writes use private permissions. Native
-writes are atomic. Discovery/JWKS run before taking the refresh critical section;
-the rotating-token exchange and persistence stay serialized across processes.
-After obtaining the lock, a waiter reloads the latest credentials instead of
-refreshing the old token again. Lock contention is recoverable and does not clear
-credentials. Account controls have a short bounded lock wait and a retry action;
-request paths share their remaining time budget with refresh and lock waits.
+O Windows usa DPAPI no escopo do usuário; no Unix, a gravação usa permissões privadas. As gravações
+nativas são atômicas. Discovery/JWKS rodam antes de entrar na seção crítica de refresh;
+a troca do token rotativo e a persistência continuam serializadas entre processos.
+Depois de obter o lock, quem estava esperando recarrega as credenciais mais recentes em vez de
+fazer refresh do token antigo de novo. A disputa pelo lock é recuperável e não apaga as
+credenciais. Os controles da conta têm uma espera curta e limitada pelo lock e uma ação de tentar de novo;
+os caminhos de requisição dividem o tempo restante com o refresh e as esperas pelo lock.
 
-**Disconnect ChatGPT** attempts revocation and clears the selected native
-account's tokens while retaining its registration/host identity. If revocation
-cannot be confirmed, check the connected application in ChatGPT settings.
+**Desconectar ChatGPT** tenta revogar e apaga os tokens da conta nativa selecionada,
+mantendo o registro e a identidade do host. Se não for possível confirmar a revogação,
+confira o aplicativo conectado nas configurações do ChatGPT.
 
-### Users of the earlier PR preview
+### Usuários da prévia do PR anterior
 
-Commit `8bab424` stored native v2 credentials at the old Codex path. Users who
-actually tried that preview can explicitly copy that record with:
+O commit `8bab424` gravava as credenciais nativas v2 no caminho antigo do Codex. Quem
+de fato testou essa prévia pode copiar esse registro explicitamente com:
 
 ```shell
 uv run python scripts/accept_chatgpt_oauth.py --import-preview
 ```
 
-Import requires a valid v2 native record and an absent native destination. It
-preserves the registration and host ID, never converts device credentials, never
-overwrites an existing native store, and retains the source file. The command
-then runs model and generation checks against the imported account; normal
-upgrades do not need it. For an import without inference, call
-`chatgpt_auth.import_preview_credentials()` from a local Python session.
+A importação exige um registro nativo v2 válido e que o destino nativo não exista. Ela
+preserva o registro e o ID de host, nunca converte credenciais de dispositivo, nunca
+sobrescreve um armazenamento nativo existente e mantém o arquivo de origem. Em seguida, o comando
+roda as verificações de modelo e de geração com a conta importada; atualizações normais
+não precisam dele. Para importar sem inferência, chame
+`chatgpt_auth.import_preview_credentials()` numa sessão Python local.
 
-After a successful import, the earlier preview's file still occupies the Codex
-path. If using the original Codex provider again, use its disconnect control to
-clear that preview record and then complete device-code sign-in. A device token
-already overwritten by the earlier preview cannot be reconstructed. No provider
-configuration is switched automatically.
+Depois de uma importação bem-sucedida, o arquivo da prévia anterior continua ocupando o caminho
+do Codex. Se você voltar a usar o provider Codex original, use o controle de desconexão dele para
+apagar esse registro da prévia e depois conclua o login por código de dispositivo. Um token de dispositivo
+que já foi sobrescrito pela prévia anterior não pode ser reconstruído. Nenhuma configuração de provider
+é trocada automaticamente.
 
-## Reproducible real-account acceptance
+## Aceite reproduzível com conta real
 
-The manual script runs the real project entrypoints with a fixed, non-sensitive
-walking-video topic. It is not part of unattended CI and consumes the selected
-account's ChatGPT plan allowance. On a local machine with an eligible account:
+O script manual roda os pontos de entrada reais do projeto com um tema fixo e não sensível,
+um vídeo sobre caminhada. Ele não faz parte da CI automática e consome a cota do plano
+do ChatGPT da conta selecionada. Numa máquina local com uma conta elegível:
 
 ```shell
 uv run python scripts/accept_chatgpt_oauth.py --login --disconnect
 ```
 
-Optionally pass `--model <account-listed-slug>` and `--output <report.json>`.
-Without `--model`, the first returned model is used. The default report path is
-`storage/acceptance/chatgpt-native-<UTC timestamp>.json`. The script does not
-change `config.toml` or fall back to another provider. `--disconnect` revokes and
-clears the active native session after successful inference checks.
+Opcionalmente, passe `--model <account-listed-slug>` e `--output <report.json>`.
+Sem `--model`, é usado o primeiro modelo retornado. O caminho padrão do relatório é
+`storage/acceptance/chatgpt-native-<UTC timestamp>.json`. O script não
+altera o `config.toml` nem cai para outro provider. `--disconnect` revoga e
+apaga a sessão nativa ativa depois que as verificações de inferência dão certo.
 
-The report contains:
+O relatório contém:
 
-- UTC timestamp, OS/Python, commit and whether the checkout has local changes;
-- whether browser authorization ran and plan permission was granted;
-- account-listed model IDs and the selected model;
-- real `llm.generate_script` and `llm.generate_terms` output, HTTP status,
-  request IDs when supplied, and `response.completed` metadata;
-- forced refresh, registration continuity and a completed post-refresh request;
-- revocation confirmation, local token clearing and rejection of signed-out
-  inference without sending an API request.
+- timestamp UTC, SO/Python, commit e se o checkout tem alterações locais;
+- se a autorização no navegador rodou e se a permissão do plano foi concedida;
+- os IDs de modelo listados para a conta e o modelo selecionado;
+- a saída real de `llm.generate_script` e `llm.generate_terms`, o status HTTP,
+  os IDs de requisição quando fornecidos e os metadados de `response.completed`;
+- refresh forçado, continuidade do registro e uma requisição concluída depois do refresh;
+- confirmação da revogação, limpeza dos tokens locais e recusa da inferência
+  sem login, sem enviar requisição à API.
 
-Missing request/response IDs are recorded as `null`, never invented. Token
-responses, identity claims, authorization URLs/codes, PKCE values, cookies and
-arbitrary headers are not exported. Request diagnostics are disabled for this
-script; its optional trace uses an allowlist of API metadata. A run without a
-fresh browser login or without disconnect is labeled `partial`, not a full pass.
-If the account cannot authorize, the report records failure without changing
-other providers. Complete a new run after implementation changes; earlier preview
-acceptance is not evidence of the revised provider's live behavior.
+IDs de requisição/resposta ausentes são registrados como `null`, nunca inventados. Respostas
+de token, claims de identidade, URLs/códigos de autorização, valores de PKCE, cookies e
+cabeçalhos arbitrários não são exportados. O diagnóstico de requisições fica desativado neste
+script; o trace opcional dele usa uma allowlist de metadados da API. Uma execução sem
+login novo no navegador ou sem desconexão é marcada como `partial`, não como aprovação completa.
+Se a conta não conseguir autorizar, o relatório registra a falha sem alterar
+outros providers. Faça uma execução nova depois de mudanças na implementação; o aceite da prévia anterior
+não é evidência do comportamento real do provider revisado.
 
-## Automated regressions
+## Regressões automatizadas
 
-Run the original Codex tests and the new native tests together. Native tests use
-synthetic credentials and signed identities. The concurrency suite starts
-independent Python interpreters and a slow local HTTP server to check that the
-UI recovers, failed waits preserve credentials, deadlines are bounded, and a
-contended rotating token is exchanged only once. Acceptance-script tests exercise
-the real LLM entrypoints over synthetic HTTP responses and check report redaction;
-they do not establish eligibility or live API access.
+Rode juntos os testes originais do Codex e os novos testes nativos. Os testes nativos usam
+credenciais e identidades assinadas sintéticas. A suíte de concorrência inicia
+interpretadores Python independentes e um servidor HTTP local lento para verificar se a
+interface se recupera, se esperas que falham preservam as credenciais, se os prazos são limitados e se um
+token rotativo disputado é trocado uma única vez. Os testes do script de aceite exercitam
+os pontos de entrada reais do LLM com respostas HTTP sintéticas e verificam a remoção de dados sensíveis do relatório;
+eles não comprovam elegibilidade nem acesso real à API.
 
-## Recorded local acceptance
+## Aceite local registrado
 
 [Windows / Python 3.11.15, 2026-10-27](validation/chatgpt-native-oauth-windows-2026-10-27.json)
-records a fresh browser authorization, eight account-listed models, completed
-script/keyword generation using `gpt-6.1-sol`, refresh and a completed follow-up
-request, confirmed revocation, and a blocked signed-out request. Response IDs are
-included; the `x-request-id` header was absent and is recorded as `null`.
+registra uma autorização nova no navegador, oito modelos listados para a conta, geração completa
+de roteiro/palavras-chave usando `gpt-6.1-sol`, refresh e uma requisição seguinte concluída,
+revogação confirmada e uma requisição sem login bloqueada. Os IDs de resposta estão
+incluídos; o cabeçalho `x-request-id` não veio e está registrado como `null`.
 
-The generated script also rendered to an 18.47-second 1080p video using local
-test footage, silent mode and subtitles, with a successful full decode check.
-External TTS and stock-media services were not exercised. Browser checks covered
-provider separation and signed-out settings, while the live model/inference
-checks ran through the acceptance script and real project LLM entrypoints.
-This was an uncommitted working tree based on `8bab424`; the report includes
-source-file hashes to identify the tested implementation.
+O roteiro gerado também foi renderizado num vídeo 1080p de 18,47 segundos usando materiais
+de teste locais, modo sem narração e legendas, com uma verificação de decodificação completa bem-sucedida.
+Os serviços externos de TTS e de bancos de mídia não foram exercitados. As verificações no navegador cobriram
+a separação dos providers e as configurações sem login, enquanto as verificações reais de modelo/inferência
+rodaram pelo script de aceite e pelos pontos de entrada reais de LLM do projeto.
+Era uma working tree sem commit baseada em `8bab424`; o relatório inclui
+hashes dos arquivos-fonte para identificar a implementação testada.

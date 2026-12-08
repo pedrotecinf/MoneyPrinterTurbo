@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>MoneyPrinterTurbo uses Documents to save videos, media and temporary files. MoneyPrinterTurbo 使用「文稿」存放视频、素材和临时文件。</string>
+    <string>MoneyPrinterTurbo uses Documents to save videos, media and temporary files. O MoneyPrinterTurbo usa a pasta Documentos para salvar vídeos, materiais e arquivos temporários.</string>
 </dict>
 </plist>
