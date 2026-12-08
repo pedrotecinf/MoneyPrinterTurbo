@@ -21,7 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  IMAGE_NAME: ghcr.io/harry0703/moneyprinterturbo
+  # Publica no GHCR do dono do repositório (no fork: ghcr.io/pedrotecinf).
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/moneyprinterturbo
 
 jobs:
   publish:

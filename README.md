@@ -469,7 +469,7 @@ cd MoneyPrinterTurbo
 docker compose -f docker-compose.release.yml up
 ```
 
-> O padrão recomendado é o `docker-compose.release.yml`, que baixa direto a imagem pronta do GitHub Container Registry: `ghcr.io/harry0703/moneyprinterturbo:latest`.
+> O padrão recomendado é o `docker-compose.release.yml`, que baixa direto a imagem pronta do GitHub Container Registry: `ghcr.io/pedrotecinf/moneyprinterturbo:latest`.
 > Se você precisa gerar o build da imagem localmente, continue usando `docker compose up`.
 
 #### ② Acesse a WebUI
