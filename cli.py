@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from app.models.schema import MaterialInfo, VideoParams
 
 
-DEFAULT_VOICE_NAME = "zh-CN-XiaoxiaoNeural-Female"
+DEFAULT_VOICE_NAME = "pt-BR-FranciscaNeural-Female"
 # 对应 webui/Main.py 的 VOICE_MODE_NONE 和 VOICE_MODE_UPLOAD。两端目前没有
 # 共享这些常量，因此在这里保留字面值并注明来源。
 UI_VOICE_MODE_NONE = "none"
@@ -342,7 +342,8 @@ Batch manifests:
         "--video-language",
         default=None,
         help=(
-            "script language code, such as zh-CN or en-US (default: auto-detect)"
+            "script language code, such as pt-BR, zh-CN or en-US (default: pt-BR; "
+            "pass an empty string to auto-detect)"
         ),
     )
     content_group.add_argument(

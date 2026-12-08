@@ -1,33 +1,33 @@
-# Editable local video projects
+# Projetos de vídeo locais editáveis
 
-Change one scene without rendering the whole episode again. This opt-in CLI
-snapshots prepared local footage and narration, records immutable revisions, and
-reuses artifacts only when both their dependencies and SHA-256 integrity match.
-It makes no API calls and does not publish videos. Existing generation jobs and
-WebUI behavior are unchanged.
+Altere uma cena sem renderizar o episódio inteiro de novo. Esta CLI opcional
+tira um snapshot dos materiais e da narração locais já preparados, registra revisões imutáveis e
+reaproveita artefatos só quando tanto as dependências quanto a integridade SHA-256 batem.
+Ela não faz chamadas de API e não publica vídeos. Os jobs de geração existentes e o
+comportamento da WebUI não mudam.
 
-This is a revision/artifact foundation for the existing scene/director proposals,
-not another director or paid-provider workflow. First generate/download the
-footage and narration using the existing task pipeline or your preferred tools.
-Use their local output paths below. Keep a scene's ID when replacing its media;
-change the order in the manifest to reorder the video.
+Esta é uma base de revisões/artefatos para as propostas existentes de cena/diretor,
+não mais um diretor nem um fluxo com provider pago. Primeiro gere/baixe os
+materiais e a narração usando o pipeline de tarefas existente ou as ferramentas que você preferir.
+Use os caminhos de saída locais deles abaixo. Mantenha o ID da cena ao substituir a mídia dela;
+mude a ordem no manifesto para reordenar o vídeo.
 
-## Requirements
+## Requisitos
 
-Python 3.11 or newer and FFmpeg/FFprobe on PATH, including the `libx264` encoder.
-Prepared inputs must be standalone encoded media: MOV/MP4, Matroska/WebM, AVI,
-MPEG-TS/video, Ogg, FLV, WAV, MP3, FLAC or AAC. HLS/DASH/concat playlists and
-external-reference media are rejected; copying only a playlist would not snapshot
-its referenced segments. Concat is permitted only for internally generated
-assembly lists. Network protocols are disabled for all render inputs.
-There are no new Python dependencies. Projects are local single-host stores;
-network filesystems with unreliable locking are unsupported. Reserve enough disk
-for source snapshots, retained revisions and exports. There is no automatic
-artifact pruning or deletion of older successful exports.
+Python 3.11 ou mais recente e FFmpeg/FFprobe no PATH, incluindo o encoder `libx264`.
+As entradas preparadas precisam ser mídias codificadas independentes: MOV/MP4, Matroska/WebM, AVI,
+MPEG-TS/vídeo, Ogg, FLV, WAV, MP3, FLAC ou AAC. Playlists HLS/DASH/concat e
+mídias com referências externas são recusadas; copiar só uma playlist não guardaria
+os segmentos referenciados por ela. Concat só é permitido para listas de montagem
+geradas internamente. Protocolos de rede ficam desativados em todas as entradas da renderização.
+Não há dependências Python novas. Os projetos são armazenamentos locais de um único host;
+sistemas de arquivos de rede com lock pouco confiável não são suportados. Reserve disco suficiente
+para os snapshots das fontes, as revisões mantidas e as exportações. Não há limpeza automática
+de artefatos nem exclusão de exportações antigas bem-sucedidas.
 
-## Create, inspect and render
+## Criar, inspecionar e renderizar
 
-Save `episode.json` beside your prepared assets:
+Salve `episode.json` ao lado dos seus arquivos preparados:
 
 ```json
 {
@@ -63,37 +63,37 @@ python -m app.services.video_project --project storage/projects/product-episode 
 python -m app.services.video_project --project storage/projects/product-episode status
 ```
 
-Relative asset paths resolve against the manifest's directory. Sources are copied
-into the project; later editing the original file does not silently change a
-revision. The revision ID printed by `revise` identifies an immutable input
-snapshot. `status` reports completed stages, reused artifacts, failures and the
-export path. `project.json` points to the current revision and the last successful
-export, which is preserved until a newer current revision succeeds.
+Caminhos relativos de arquivos são resolvidos a partir da pasta do manifesto. As fontes são copiadas
+para dentro do projeto; editar depois o arquivo original não altera uma revisão
+sem você perceber. O ID de revisão exibido pelo `revise` identifica um snapshot imutável
+das entradas. `status` informa as etapas concluídas, os artefatos reaproveitados, as falhas e o
+caminho da exportação. `project.json` aponta para a revisão atual e para a última exportação
+bem-sucedida, que é preservada até uma revisão atual mais nova dar certo.
 
-On success, `render` and the corresponding `status` include `scene_clips` in
-timeline order. Each entry contains `scene_id`, `path`, and `sha256` for
-the rendered MP4. Use these paths to import individual clips into an editor
-without splitting the final export. The clips have the normalized narration
-or silence. The background-music mix is applied to the assembled export.
+Em caso de sucesso, `render` e o `status` correspondente incluem `scene_clips` na
+ordem da linha do tempo. Cada entrada contém `scene_id`, `path` e `sha256` do
+MP4 renderizado. Use esses caminhos para importar clipes individuais num editor
+sem cortar a exportação final. Os clipes têm a narração normalizada
+ou o silêncio. A mixagem da música de fundo é aplicada à exportação montada.
 
-Audio determines the duration of narrated scenes. Silent scenes use `duration`
-(default five seconds). Scenes end on a video frame boundary, with silence
-filling any remainder after the narration. Short footage loops; long footage
-is trimmed. Source video audio is replaced with the prepared narration or silence.
-All scene outputs use the same dimensions, frame rate and stereo 48kHz audio.
-The final BGM mix loops music to the timeline duration and does not normalize
-narration away. Zero BGM volume produces an unmixed export.
+O áudio define a duração das cenas narradas. Cenas sem narração usam `duration`
+(cinco segundos por padrão). As cenas terminam no limite de um frame de vídeo, com silêncio
+preenchendo o que sobra depois da narração. Materiais curtos entram em loop; materiais longos
+são cortados. O áudio do vídeo de origem é substituído pela narração preparada ou por silêncio.
+Todas as saídas de cena usam as mesmas dimensões, a mesma taxa de quadros e áudio estéreo de 48 kHz.
+A mixagem final da música de fundo repete a música até a duração da linha do tempo e não abafa
+a narração. Volume zero da música de fundo gera uma exportação sem mixagem.
 
-`narration` is provenance text, not a TTS request. When changing narration, provide
-its newly prepared audio too; the CLI cannot verify that the recording speaks the
-text. Word-aligned subtitles, transitions, overlays and provider generation are
-not implemented by this first local renderer. The timing stage records duration,
-not generated word alignments.
+`narration` é um texto de procedência, não um pedido de TTS. Ao mudar a narração, forneça
+também o novo áudio preparado; a CLI não consegue verificar se a gravação fala o
+texto. Legendas alinhadas por palavra, transições, sobreposições e geração por provider não
+foram implementadas neste primeiro renderizador local. A etapa de tempo registra a duração,
+não alinhamentos de palavras gerados.
 
-## Replace, compare and reuse
+## Substituir, comparar e reaproveitar
 
-Edit only the affected scene/BGM fields, then run `revise` again with the same
-`project_id` and stable scene IDs. Use the old and new printed IDs to compare:
+Edite só os campos da cena ou da música de fundo afetados e rode `revise` de novo com o mesmo
+`project_id` e os mesmos IDs de cena. Use os IDs antigo e novo exibidos para comparar:
 
 ```sh
 python -m app.services.video_project --project storage/projects/product-episode compare OLD_REVISION NEW_REVISION
@@ -101,67 +101,67 @@ python -m app.services.video_project --project storage/projects/product-episode 
 python -m app.services.video_project --project storage/projects/product-episode render
 ```
 
-| Change | Rebuilt stages |
+| Alteração | Etapas refeitas |
 |---|---|
-| One scene's footage | That scene's render, assembly and final export |
-| One scene's narration/audio | That scene's audio normalization, timing and render; assembly and export |
-| BGM file or volume | Final mix/export only |
-| Scene order | Assembly and export only |
-| Dimensions/frame rate | Scene renders, assembly and export |
-| Narration volume | Audio, timing, scenes, assembly and export |
-| FFmpeg tool version/renderer contract | A new revision rebuilds under the changed transformation fingerprint |
+| Materiais de uma cena | Renderização dessa cena, montagem e exportação final |
+| Narração/áudio de uma cena | Normalização de áudio, tempo e renderização dessa cena; montagem e exportação |
+| Arquivo ou volume da música de fundo | Só a mixagem/exportação final |
+| Ordem das cenas | Só montagem e exportação |
+| Dimensões/taxa de quadros | Renderização das cenas, montagem e exportação |
+| Volume da narração | Áudio, tempo, cenas, montagem e exportação |
+| Versão da ferramenta FFmpeg/contrato do renderizador | Uma revisão nova é refeita com a impressão digital de transformação alterada |
 
-The plan explains changed dependencies, missing completed artifacts and integrity
-failures. Damaged artifacts are rebuilt from verified snapshots. Damaged source
-snapshots fail closed: create a new revision from the original prepared media.
-Caches stay inside one project; another project cannot implicitly reuse them.
-There are no savings percentages or paid-generation idempotency guarantees.
+O plano explica as dependências alteradas, os artefatos concluídos que faltam e as falhas
+de integridade. Artefatos danificados são refeitos a partir de snapshots verificados. Snapshots de fonte
+danificados falham de forma segura: crie uma revisão nova a partir da mídia preparada original.
+Os caches ficam dentro de um projeto; outro projeto não pode reaproveitá-los implicitamente.
+Não há percentuais de economia nem garantias de idempotência para geração paga.
 
-## Cancellation, failures and concurrent revisions
+## Cancelamento, falhas e revisões simultâneas
 
 ```sh
 python -m app.services.video_project --project storage/projects/product-episode cancel
 python -m app.services.video_project --project storage/projects/product-episode render --retry
 ```
 
-A cancellation request stops the active media subprocess and prevents promotion.
-An explicit `--retry` is required after a failed, cancelled or interrupted render.
-Completed verified stages remain reusable. A process crash may leave status
-`running`; retry rechecks artifacts instead of assuming it completed. Temporary
-uncommitted `.work` directories from an abrupt process death may be deleted when
-no render is active. They are never a source of trusted reusable artifacts.
+Um pedido de cancelamento para o subprocesso de mídia ativo e impede a promoção.
+É obrigatório um `--retry` explícito depois de uma renderização que falhou, foi cancelada ou interrompida.
+As etapas concluídas e verificadas continuam reaproveitáveis. Uma queda do processo pode deixar o status
+como `running`; a nova tentativa confere os artefatos de novo em vez de supor que terminou. Pastas `.work`
+temporárias sem commit, deixadas por uma morte abrupta do processo, podem ser apagadas quando
+nenhuma renderização estiver ativa. Elas nunca são fonte de artefatos reaproveitáveis confiáveis.
 
-Only one renderer writes a revision at a time. Different revisions may render
-concurrently and share immutable completed artifacts. If a newer revision is
-created while an older one renders, the old revision may finish for comparison,
-but cannot replace the current project's last successful export. OS locks release
-after process death. Each external media command has a bounded deadline (600
-seconds by default, adjustable with `render --stage-timeout`).
+Só um renderizador grava uma revisão por vez. Revisões diferentes podem renderizar
+ao mesmo tempo e compartilhar artefatos concluídos imutáveis. Se uma revisão mais nova for
+criada enquanto uma mais antiga renderiza, a antiga pode terminar para comparação,
+mas não pode substituir a última exportação bem-sucedida do projeto atual. Os locks do SO são liberados
+quando o processo morre. Cada comando de mídia externo tem um prazo limitado (600
+segundos por padrão, ajustável com `render --stage-timeout`).
 
-Manifests and artifact records use atomic file replacement. Artifact bytes are
-published before the commit record; incomplete writes are never trusted. A
-fingerprint includes the renderer contract, FFmpeg/FFprobe versions, relevant
-settings and content hashes. Unknown manifest/settings fields are rejected,
-including provider credentials. Store only public narration content here; no
-software can infer whether arbitrary user-written text contains a secret.
+Manifestos e registros de artefatos usam substituição atômica de arquivo. Os bytes do artefato são
+publicados antes do registro de commit; gravações incompletas nunca são consideradas confiáveis. Uma
+impressão digital inclui o contrato do renderizador, as versões de FFmpeg/FFprobe, as configurações relevantes
+e os hashes do conteúdo. Campos desconhecidos no manifesto/configurações são recusados,
+inclusive credenciais de provider. Guarde aqui só conteúdo público de narração; nenhum
+software consegue deduzir se um texto qualquer escrito pelo usuário contém um segredo.
 
-## Reusable episode/brand render settings
+## Configurações de renderização reaproveitáveis por episódio/marca
 
 ```sh
 python -m app.services.video_project --project storage/projects/product-episode save-preset brand-render.json
 python -m app.services.video_project --project storage/projects/next-episode revise next-episode.json --preset brand-render.json
 ```
 
-Presets reuse dimensions, frame rate and narration/BGM volume. They contain no
-assets, project IDs, credentials, provider selections or claims of consistent
-AI-generated characters. A supplied preset replaces the manifest's settings.
-Scene assets and narration remain explicit per episode.
+Os presets reaproveitam dimensões, taxa de quadros e volume da narração/música de fundo. Eles não contêm
+arquivos, IDs de projeto, credenciais, seleções de provider nem promessas de personagens consistentes
+gerados por IA. Um preset fornecido substitui as configurações do manifesto.
+Os arquivos de cena e a narração continuam explícitos em cada episódio.
 
-## Integration boundary
+## Limite de integração
 
-`VideoProject.create_revision`, `plan`, `render`, `status` and `compare` provide the
-same prepared-media contract as the CLI. A future accepted director can pass its
-completed narration/footage paths, retain scene IDs, and consume export/revision
-receipts without changing provider ownership. Existing creative-outcome records
-can reference a completed revision ID without introducing automated publishing
-or treating observational performance as causal evidence.
+`VideoProject.create_revision`, `plan`, `render`, `status` e `compare` oferecem o
+mesmo contrato de mídia preparada que a CLI. Um futuro diretor aceito pode passar os
+caminhos da narração/materiais concluídos, manter os IDs de cena e consumir os comprovantes
+de exportação/revisão sem mudar quem é dono do provider. Os registros existentes de resultado criativo
+podem referenciar um ID de revisão concluída sem introduzir publicação automatizada
+nem tratar desempenho observado como evidência de causa.

@@ -35,7 +35,7 @@ class TestCli(unittest.TestCase):
         args = cli.parse_args(["--video-subject", "测试主题"])
         params = cli.build_video_params(args)
 
-        self.assertEqual(params.voice_name, "zh-CN-XiaoxiaoNeural-Female")
+        self.assertEqual(params.voice_name, "pt-BR-FranciscaNeural-Female")
 
     def test_video_fit_mode_defaults_to_cover_and_accepts_contain(self):
         default_params = cli.build_video_params(
@@ -2003,7 +2003,7 @@ class TestCli(unittest.TestCase):
 
         self.assertEqual(cm.exception.code, 0)
         help_text = output.getvalue()
-        self.assertIn("zh-CN-XiaoxiaoNeural-Female", help_text)
+        self.assertIn("pt-BR-FranciscaNeural-Female", help_text)
         self.assertIn("current working directory", help_text)
         self.assertIn("Pipeline stages:", help_text)
         self.assertIn("Batch manifests:", help_text)
@@ -2134,7 +2134,7 @@ class TestCliUiDefaults(unittest.TestCase):
         self.assertEqual(params.font_size, 60)
         self.assertEqual(params.text_fore_color, "#FFFFFF")
         self.assertEqual(params.font_name, "STHeitiMedium.ttc")
-        self.assertEqual(params.voice_name, "zh-CN-XiaoxiaoNeural-Female")
+        self.assertEqual(params.voice_name, "pt-BR-FranciscaNeural-Female")
 
     def test_saved_no_voice_mode_disables_tts(self):
         """

@@ -101,10 +101,10 @@ fn wait_for_port(backend: &BackendState) -> io::Result<u16> {
         let port = {
             let mut state = backend.lock().expect("backend lock");
             let Some(backend) = state.as_mut() else {
-                return Err(io::Error::other("后端已停止"));
+                return Err(io::Error::other("O backend parou"));
             };
             if let Some(status) = backend.process.try_wait()? {
-                return Err(io::Error::other(format!("后端提前退出（{status}）")));
+                return Err(io::Error::other(format!("O backend encerrou antes do esperado ({status})")));
             }
             fs::read_to_string(backend.session.path().join("port"))
                 .ok()
@@ -115,7 +115,7 @@ fn wait_for_port(backend: &BackendState) -> io::Result<u16> {
         }
         thread::sleep(Duration::from_millis(100));
     }
-    Err(io::Error::new(io::ErrorKind::TimedOut, "后端启动超时"))
+    Err(io::Error::new(io::ErrorKind::TimedOut, "Tempo esgotado ao iniciar o backend"))
 }
 
 fn responds_to_health_check(port: u16) -> bool {
@@ -149,7 +149,7 @@ fn open_system_browser(url: &Url) {
 }
 
 fn show_startup_error(window: &WebviewWindow, log_path: &Path, error: &str) {
-    let message = format!("启动失败。{error}。日志位于 {}", log_path.display());
+    let message = format!("Falha ao iniciar. {error}. O log está em {}", log_path.display());
     if let Ok(message) = serde_json::to_string(&message) {
         let _ = window.eval(format!(
             "document.querySelector('main').setAttribute('data-startup-error', '');

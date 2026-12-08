@@ -1,15 +1,15 @@
-# pip 安装包与 PyPI 发布
+# Pacote pip e publicação no PyPI
 
-发行包名采用 `mpt`，项目名称仍为 MoneyPrinterTurbo。当前源码版本为 `1.3.10`，
-已发布到 [PyPI](https://pypi.org/project/mpt/1.3.10/)，同时提供 wheel 和 sdist。
-已发布文件不可覆盖，后续代码变更需要提升版本后重新构建和验证。
+O pacote de distribuição se chama `mpt`; o projeto continua se chamando MoneyPrinterTurbo. A versão atual do código-fonte é `1.3.10`,
+já publicada no [PyPI](https://pypi.org/project/mpt/1.3.10/) com wheel e sdist.
+Arquivos publicados não podem ser sobrescritos: mudanças futuras no código exigem subir a versão e refazer o build e a validação.
 
-## 构建和安装
+## Build e instalação
 
-需要 Python 3.11 或更新版本。依赖会随 wheel 一起解析安装，FFmpeg 优先使用系统
-版本，也可使用 imageio-ffmpeg 提供的二进制。
+Requer Python 3.11 ou mais recente. As dependências são resolvidas e instaladas junto com a wheel. O FFmpeg do sistema tem
+prioridade, mas também dá para usar o binário fornecido pelo imageio-ffmpeg.
 
-用户从 PyPI 安装并启动：
+Para instalar a partir do PyPI e iniciar:
 
 ```sh
 python -m pip install mpt
@@ -17,7 +17,7 @@ mpt webui
 mpt cli --help
 ```
 
-本地构建和验证：
+Build e validação locais:
 
 ```sh
 uv build --out-dir storage/package/mpt-dist
@@ -27,10 +27,10 @@ mpt webui
 mpt cli --help
 ```
 
-正式上传前应确认 PyPI 账号、目标版本和发行包哈希，避免使用混有旧包的目录
-进行批量上传。每次发布均需用户明确授权，不随代码提交或推送自动发布。
+Antes do upload oficial, confirme a conta do PyPI, a versão de destino e o hash dos pacotes, e evite fazer upload em lote de uma pasta
+misturada com pacotes antigos. Cada publicação exige autorização explícita do usuário e não acontece automaticamente com commit ou push do código.
 
-## 发布前检查
+## Verificações antes de publicar
 
 ```sh
 uvx twine check --strict \
@@ -38,19 +38,19 @@ uvx twine check --strict \
   storage/package/mpt-dist/mpt-1.3.10.tar.gz
 ```
 
-检查 PyPI 说明页、发行包元数据和依赖可安装性，并在新虚拟环境中完成视频生成。
-只有明确授权上传后才执行正式发布；账号密码、验证码和 API Token 不写入仓库、
-命令示例或日志。各语种 README 提供用户安装入口，PyPI 的说明单独维护在
-`docs/pypi-description.md`；更新仓库文档不会自动修改已经发布的 PyPI 介绍页。
+Confira a página de descrição no PyPI, os metadados do pacote e se as dependências instalam, e gere um vídeo completo num ambiente virtual novo.
+A publicação oficial só acontece depois de autorização explícita para o upload. Usuário e senha da conta, códigos de verificação e API Token nunca vão para o repositório,
+para exemplos de comando nem para logs. Os READMEs de cada idioma trazem as instruções de instalação para o usuário, e a descrição do PyPI é mantida à parte em
+`docs/pypi-description.md`. Atualizar a documentação do repositório não altera automaticamente a página de descrição já publicada no PyPI.
 
-`mpt webui` 默认仅监听 `127.0.0.1`，从 8501 开始选择空闲端口，自动打开浏览器。
-可使用 `--host`、`--port` 指定地址，`--headless` 禁止自动打开浏览器：
+`mpt webui` escuta por padrão só em `127.0.0.1`, escolhe uma porta livre a partir da 8501 e abre o navegador automaticamente.
+Use `--host` e `--port` para definir o endereço e `--headless` para não abrir o navegador:
 
 ```sh
 mpt webui --port 8503 --headless
 ```
 
-CLI 复用 `python cli.py` 的参数、任务流水线、退出码和 JSON 输出。完整离线示例：
+A CLI reaproveita os parâmetros, o pipeline de tarefas, os códigos de saída e a saída JSON do `python cli.py`. Exemplo completo offline:
 
 ```sh
 mpt cli --video-script "A short video from local materials." \
@@ -59,34 +59,34 @@ mpt cli --video-script "A short video from local materials." \
   --no-subtitle-enabled --bgm-type none
 ```
 
-在线文案、素材、TTS 等功能仍需相应服务的配置、密钥和网络连接。Whisper 模型按需
-加载，不放入 wheel。CLI 日志写入 stderr，成功时 stdout 输出包含视频路径的 JSON。
+Recursos online como roteiro, materiais e TTS continuam precisando da configuração, das chaves e da conexão de rede de cada serviço. O modelo Whisper
+é carregado sob demanda e não vai na wheel. O log da CLI vai para stderr e, em caso de sucesso, o stdout traz um JSON com o caminho do vídeo.
 
-## 配置与数据
+## Configuração e dados
 
-源码运行继续使用项目根目录。安装版不依赖当前工作目录，默认运行目录为：
+Ao rodar a partir do código-fonte, continua valendo a raiz do projeto. A versão instalada não depende do diretório de trabalho atual; a pasta de execução padrão é:
 
-| 平台 | 运行目录 |
+| Plataforma | Pasta de execução |
 | --- | --- |
 | macOS | `~/Library/Application Support/MoneyPrinterTurbo` |
 | Windows | `%LOCALAPPDATA%\MoneyPrinterTurbo` |
-| Linux | `$XDG_DATA_HOME/MoneyPrinterTurbo`，默认 `~/.local/share/MoneyPrinterTurbo` |
+| Linux | `$XDG_DATA_HOME/MoneyPrinterTurbo`, por padrão `~/.local/share/MoneyPrinterTurbo` |
 
-可通过 `MPT_HOME` 显式指定运行目录（源码版也支持）。其中：
+Você pode definir a pasta de execução explicitamente com `MPT_HOME` (a versão do código-fonte também aceita). Nela ficam:
 
-- `config.toml`：首次运行从不含密钥的模板初始化，后续启动不会覆盖已有配置。
-- `storage/tasks`：任务和生成的视频；其他缓存和上传文件在 `storage` 下。
-- `resource/fonts`、`resource/songs`：首次使用时复制内置资源，可添加自己的文件。
-- `models`：可放置手工下载的 Whisper 模型。
+- `config.toml`: na primeira execução é criado a partir de um modelo sem chaves; inicializações seguintes não sobrescrevem a configuração existente.
+- `storage/tasks`: tarefas e vídeos gerados; os demais caches e arquivos enviados ficam em `storage`.
+- `resource/fonts`, `resource/songs`: no primeiro uso, recebem uma cópia dos recursos embutidos, e você pode adicionar seus próprios arquivos.
+- `models`: lugar para colocar modelos Whisper baixados manualmente.
 
-用户资源只补齐缺失文件，升级不覆盖已有文件。安装包包含两种默认中文字体、
-越南语字体和内置背景音乐；备用的 `STHeitiLight.ttc`、`MicrosoftYaHeiNormal.ttc`
-不进入发行包，以控制文件体积。需要这些字重时可放入运行目录的 `resource/fonts`。
-源码版原有资源和外观不变。
+Os recursos do usuário só são completados com os arquivos que faltam, e atualizações não sobrescrevem arquivos existentes. O pacote inclui duas fontes chinesas padrão,
+uma fonte para vietnamita e as músicas de fundo embutidas. As alternativas `STHeitiLight.ttc` e `MicrosoftYaHeiNormal.ttc`
+ficam fora do pacote para controlar o tamanho. Se você precisar desses pesos de fonte, coloque-os em `resource/fonts` na pasta de execução.
+Os recursos e a aparência originais da versão do código-fonte não mudam.
 
-## 本地验证要求
+## Requisitos de validação local
 
-从 sdist 重建 wheel，安装到不继承系统包的新虚拟环境，离开源码目录并清除
-`PYTHONPATH` 后验证 `mpt cli --help`、WebUI 实际页面和视频生成。输出视频应由
-FFmpeg 完整解码，并确认配置与产物没有写入 site-packages。发行包不得包含
-本机 `config.toml`、密钥、缓存、任务产物或本地协作指令。
+Refaça a wheel a partir do sdist, instale num ambiente virtual novo que não herde os pacotes do sistema, saia da pasta do código-fonte e limpe o
+`PYTHONPATH`; depois valide `mpt cli --help`, a página real da WebUI e a geração de vídeo. O vídeo de saída precisa ser
+decodificado por completo pelo FFmpeg, e confirme que nem a configuração nem os arquivos gerados foram gravados em site-packages. O pacote de distribuição não pode conter
+o `config.toml` da máquina local, chaves, cache, arquivos gerados por tarefas nem instruções locais de colaboração.

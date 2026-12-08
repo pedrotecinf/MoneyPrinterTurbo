@@ -99,8 +99,8 @@ pub fn confirm_exit(window: &tauri::Window) -> bool {
     let Ok(owner) = window.hwnd() else {
         return false;
     };
-    let title: Vec<u16> = "退出 MoneyPrinterTurbo\0".encode_utf16().collect();
-    let message: Vec<u16> = "确定要退出吗？退出会中断正在生成的视频。\0"
+    let title: Vec<u16> = "Sair do MoneyPrinterTurbo\0".encode_utf16().collect();
+    let message: Vec<u16> = "Tem certeza de que quer sair? Sair interrompe os vídeos que estão sendo gerados.\0"
         .encode_utf16()
         .collect();
     // 取消是默认选项，避免在关闭窗口后误按回车退出。

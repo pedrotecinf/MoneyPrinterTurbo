@@ -38,6 +38,7 @@ from app.models.llm_provider import (
     normalize_provider_override,
 )
 from app.models.schema import (
+    DEFAULT_REQUEST_VOICE_NAME,
     ImageMotion,
     MaterialInfo,
     VideoAspect,
@@ -176,7 +177,7 @@ DEFAULT_VIDEO_CODEC_OPTION = "__default__"
 # 的参考价，用于帮助选择模型；最终费用按实际模型调用结算。别名同时覆盖
 # 当前展示名和常见模型 ID，未收录的新模型会自然返回空价格，不影响选择或报价。
 LOOMLOOM_VIDEO_MODEL_PRICES = (
-    (("veo31fast", "googleveo31fastpreview"), "￥0.700/秒", "￥0.700/秒"),
+    (("veo31fast", "googleveo31fastpreview"), "CNY 0,700/s", "CNY 0,700/s"),
     (
         (
             "通义万相22图生视频fastlora",
@@ -186,27 +187,27 @@ LOOMLOOM_VIDEO_MODEL_PRICES = (
             "wanx22i2vfastlora",
             "wanx22t2vfastlora",
         ),
-        "￥0.350–0.770/条",
-        "￥0.350/条（480P）；￥0.770/条（720P）",
+        "CNY 0,350 a 0,770/vídeo",
+        "CNY 0,350/vídeo (480P); CNY 0,770/vídeo (720P)",
     ),
-    (("即梦30文生视频720p", "jimeng30t2v720p"), "￥0.230/秒", "￥0.230/秒"),
-    (("即梦30pro视频", "jimeng30pro视频", "jimeng30provideo"), "￥1.000/秒", "￥1.000/秒"),
-    (("veo3", "googleveo3"), "￥1.400/秒", "￥1.400/秒"),
-    (("veo31", "googleveo31"), "￥1.400/秒", "￥1.400/秒"),
+    (("即梦30文生视频720p", "jimeng30t2v720p"), "CNY 0,230/s", "CNY 0,230/s"),
+    (("即梦30pro视频", "jimeng30pro视频", "jimeng30provideo"), "CNY 1,000/s", "CNY 1,000/s"),
+    (("veo3", "googleveo3"), "CNY 1,400/s", "CNY 1,400/s"),
+    (("veo31", "googleveo31"), "CNY 1,400/s", "CNY 1,400/s"),
     (
         ("klingv2", "可灵v2"),
-        "￥10.00–20.00/条",
-        "￥10.00/条（5 秒）；￥20.00/条（10 秒）",
+        "CNY 10,00 a 20,00/vídeo",
+        "CNY 10,00/vídeo (5 s); CNY 20,00/vídeo (10 s)",
     ),
     (
         ("klingv21master", "可灵v21master"),
-        "￥10.00–20.00/条",
-        "￥10.00/条（5 秒）；￥20.00/条（10 秒）",
+        "CNY 10,00 a 20,00/vídeo",
+        "CNY 10,00/vídeo (5 s); CNY 20,00/vídeo (10 s)",
     ),
     (
         ("viduq3pro",),
-        "￥0.440–1.000/秒",
-        "￥0.440/秒（540P）；￥0.940/秒（720P）；￥1.000/秒（1080P）",
+        "CNY 0,440 a 1,000/s",
+        "CNY 0,440/s (540P); CNY 0,940/s (720P); CNY 1,000/s (1080P)",
     ),
 )
 DEFAULT_SUBTITLE_SETTINGS = {
@@ -695,6 +696,7 @@ def _initialize_session_state():
         saved_language=saved_ui_language,
         browser_locale=browser_locale,
         supported_languages=locales.keys(),
+        default_language="pt",
     )
 
     defaults = {
@@ -1882,7 +1884,7 @@ def _render_top_bar():
                     selected_index = i
 
             selected_language_code = st.selectbox(
-                "Language / 语言",
+                "Idioma / Language",
                 options=language_codes,
                 index=selected_index,
                 format_func=lambda code: locales[code].get("Language", code),
@@ -1924,6 +1926,7 @@ support_locales = [
     "fr-FR",
     "id-ID",
     "it-IT",
+    "pt-BR",
     "ru-RU",
     "vi-VN",
     "th-TH",
@@ -6054,7 +6057,7 @@ def _render_script_settings(panel, params):
                 default_value=_saved_ui_choice(
                     "video_language",
                     [value for _, value in video_languages],
-                    "",
+                    "pt-BR",
                 ),
                 key="script_language_select",
                 format_func=lambda value: dict(
@@ -8549,6 +8552,14 @@ def _render_audio_settings(panel, params):
             if saved_voice_name in friendly_names:
                 saved_voice_name_index = list(friendly_names.keys()).index(
                     saved_voice_name
+                )
+            elif DEFAULT_REQUEST_VOICE_NAME in friendly_names and (
+                DEFAULT_REQUEST_VOICE_NAME.lower().startswith(
+                    st.session_state["ui_language"].lower()
+                )
+            ):
+                saved_voice_name_index = list(friendly_names.keys()).index(
+                    DEFAULT_REQUEST_VOICE_NAME
                 )
             else:
                 # 如果不在，则根据当前UI语言选择一个默认声音

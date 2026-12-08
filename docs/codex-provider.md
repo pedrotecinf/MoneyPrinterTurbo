@@ -1,145 +1,145 @@
 # OpenAI - Codex
 
-Select **OpenAI - Codex** in the LLM provider settings and choose **Connect ChatGPT
-with a code**. Open the OpenAI authorization page, enter the displayed code and
-approve access. The UI polls for confirmation automatically. Device-code sign-in
-must be enabled for the account. Use **Test LLM Connection** after connecting and
-selecting a model.
+Selecione **OpenAI - Codex** nas configurações do provider de LLM e escolha **Conectar ChatGPT
+com um código**. Abra a página de autorização da OpenAI, digite o código exibido e
+aprove o acesso. A interface verifica a confirmação automaticamente. O login por código de dispositivo
+precisa estar habilitado na conta. Use **Testar conexão do modelo** depois de conectar e
+selecionar um modelo.
 
-This provider uses the Codex allowance of the connected ChatGPT subscription for
-text and optional image generation. No API key, Codex CLI installation or shared
-CLI credentials are needed. Voice and video rendering retain their existing providers.
+Este provider usa a cota do Codex da assinatura do ChatGPT conectada para
+texto e, opcionalmente, para geração de imagens. Não é preciso API key, instalação do Codex CLI nem credenciais
+compartilhadas da CLI. A voz e a renderização de vídeo continuam com os providers que já usam.
 
-## Image material source
+## Fonte de materiais de imagem
 
-Choose **OpenAI - Codex Images** under **AI Image** in Video Source. In Settings,
-the AI Image Generation APIs section has a separate Responses model selector and
-request timeout (`codex_image_model_name`, `codex_image_timeout`). There is no
-default model. The catalog lists candidates, not account-specific image access;
-the selected Responses model must support the image-generation tool for the account.
-The tool chooses its image engine; do not substitute a GPT Image engine name for
-the Responses model ID.
+Escolha **Imagens OpenAI - Codex** em **Imagem por IA** na Fonte do vídeo. Nas Configurações,
+a seção APIs de geração de imagens por IA tem um seletor próprio de modelo Responses e
+um timeout de requisição (`codex_image_model_name`, `codex_image_timeout`). Não há
+modelo padrão. O catálogo lista candidatos, não o acesso a imagens específico da conta;
+o modelo Responses selecionado precisa suportar a ferramenta de geração de imagens para a conta.
+A ferramenta escolhe o motor de imagem; não troque o ID do modelo Responses pelo nome de um
+motor GPT Image.
 
-Text and images share one ChatGPT account and one device-code login. Connecting
-from the image settings also connects the LLM, and an existing LLM session is
-reused automatically. Disconnecting removes the shared session for both. The
-LLM provider and its model remain independent of the image source and its model.
+Texto e imagens compartilham uma conta do ChatGPT e um login por código de dispositivo. Conectar
+pelas configurações de imagem também conecta o LLM, e uma sessão de LLM existente é
+reaproveitada automaticamente. Desconectar remove a sessão compartilhada dos dois. O
+provider de LLM e o modelo dele continuam independentes da fonte de imagens e do modelo dela.
 
-Codex produces PNG material through the existing image-to-video path, including
-the existing static/zoom effects and duration handling. It does not change script,
-keyword or narration generation. Each image uses the account's allowance. If a
-request's result is uncertain, invalid, or cannot be saved/rendered, the job stops
-without automatically generating a replacement. Only an explicit 401 permits a
-single coordinated token refresh and retry. A logout or account switch invalidates
-queued and in-flight image work from the previous authorization.
+O Codex produz materiais em PNG pelo caminho existente de imagem para vídeo, incluindo
+os efeitos estático/zoom e o tratamento de duração já existentes. Ele não muda a geração de roteiro,
+palavras-chave ou narração. Cada imagem consome a cota da conta. Se o resultado de uma
+requisição for incerto, inválido ou não puder ser salvo/renderizado, o job para
+sem gerar uma substituta automaticamente. Só um 401 explícito permite
+um único refresh coordenado do token com nova tentativa. Um logout ou troca de conta invalida
+o trabalho de imagem na fila e em andamento da autorização anterior.
 
-## Models
+## Modelos
 
-The selector fetches `https://models.dev/api.json` and applies the same compatibility
-rules as [Jarvys](https://github.com/Hackerprod/Jarvys). The public catalog is not an
-account-specific entitlement check. There is no fixed default model: choose an ID
-from the list. Model IDs are preserved exactly when sending requests.
+O seletor busca `https://models.dev/api.json` e aplica as mesmas regras de compatibilidade
+do [Jarvys](https://github.com/Hackerprod/Jarvys). O catálogo público não é uma
+verificação de direito de uso específica da conta. Não há modelo padrão fixo: escolha um ID
+da lista. Os IDs de modelo são preservados exatamente como estão ao enviar requisições.
 
-The catalog is cached locally for 24 hours. **Refresh models** bypasses the cache.
-If refreshing fails, the last valid catalog remains available. Without a cache,
-the UI allows entering a model ID manually. A previously selected model that is
-absent from a refreshed catalog is preserved instead of silently switching models.
-Catalog requests contain no ChatGPT credentials.
+O catálogo fica em cache local por 24 horas. **Atualizar modelos** ignora o cache.
+Se a atualização falhar, o último catálogo válido continua disponível. Sem cache,
+a interface permite digitar um ID de modelo manualmente. Um modelo selecionado antes que
+não esteja no catálogo atualizado é mantido, em vez de trocar de modelo sem aviso.
+As requisições do catálogo não levam credenciais do ChatGPT.
 
-## Credentials and errors
+## Credenciais e erros
 
-Credentials are stored in `storage/auth/openai_codex.bin`, outside Git and the
-configuration file. Windows uses user-scoped DPAPI encryption; other systems use
-a private file. Tokens are refreshed under a lock to avoid concurrent reuse of
-rotating refresh tokens. The provider never imports or changes the credentials
-used by the Codex desktop app or CLI. **Disconnect ChatGPT** removes this app's
-local credentials; it does not revoke other sessions.
+As credenciais ficam em `storage/auth/openai_codex.bin`, fora do Git e do
+arquivo de configuração. O Windows usa criptografia DPAPI no escopo do usuário; os outros sistemas usam
+um arquivo privado. Os tokens são atualizados sob um lock para evitar o uso simultâneo de
+refresh tokens rotativos. O provider nunca importa nem altera as credenciais
+usadas pelo app desktop ou pela CLI do Codex. **Desconectar ChatGPT** remove as credenciais
+locais deste app; ele não revoga outras sessões.
 
-Image work is bound to the submitting account and a persistent login revision.
-Processes sharing the runtime directory coordinate credential changes and refresh
-with a file lock. Disconnecting or signing in again invalidates older image work,
-including a new login to the same account; normal refresh preserves the revision.
-Existing credentials are migrated atomically without requiring another login.
+O trabalho de imagem fica vinculado à conta que o enviou e a uma revisão de login persistente.
+Processos que compartilham a pasta do runtime coordenam mudanças de credenciais e refresh
+com um lock de arquivo. Desconectar ou fazer login de novo invalida trabalhos de imagem antigos,
+inclusive com um novo login na mesma conta; o refresh normal preserva a revisão.
+Credenciais existentes são migradas de forma atômica, sem exigir novo login.
 
-Requests are restricted to the OpenAI authorization and Codex Responses endpoints,
-without following redirects. Only completed Responses output is accepted; partial
-streams and raw provider error bodies are not exposed as generated text. A 401
-triggers at most one token refresh and retry. Authentication and model-picker
-controls and messages use the application's existing localization system in all
-14 supported languages. Extended provider setup tips follow the project's Chinese
-and English convention.
+As requisições ficam restritas aos endpoints de autorização da OpenAI e de Responses do Codex,
+sem seguir redirecionamentos. Só a saída de Responses concluída é aceita; streams
+parciais e corpos de erro brutos do provider não são expostos como texto gerado. Um 401
+dispara no máximo um refresh do token com nova tentativa. Os controles e mensagens de autenticação e do seletor de modelo
+usam o sistema de localização existente do app nos 14 idiomas
+suportados. As dicas estendidas de configuração do provider seguem a convenção do projeto de chinês
+e inglês.
 
-The device-code and Responses protocol was inspected in Jarvys and independently
-implemented in Python. See also [OpenAI authentication documentation](https://learn.chatgpt.com/docs/auth).
+O protocolo de código de dispositivo e de Responses foi estudado no Jarvys e implementado
+de forma independente em Python. Veja também a [documentação de autenticação da OpenAI](https://learn.chatgpt.com/docs/auth).
 
-## Validation
+## Validação
 
-Tests cover pending, cancelled and expired sign-in, encrypted Windows persistence,
-concurrent token refresh, retry after 401, complete and incomplete SSE responses,
-catalog filtering, cache persistence, refresh and outage recovery, and translated
-Streamlit controls. Real-account sign-in was also confirmed by the user during
-local testing. Automated tests use synthetic credentials.
+Os testes cobrem login pendente, cancelado e expirado, persistência criptografada no Windows,
+refresh simultâneo de token, nova tentativa após 401, respostas SSE completas e incompletas,
+filtragem do catálogo, persistência do cache, atualização e recuperação de indisponibilidade, e os controles
+traduzidos do Streamlit. O login com conta real também foi confirmado pelo usuário durante
+testes locais. Os testes automatizados usam credenciais sintéticas.
 
-### Reproducible live-image acceptance
+### Aceite reproduzível de imagem real
 
-Image access is separate from text access: the selected Responses model and the
-connected account must be allowed to use `image_generation` on the Codex route.
-A model's presence in the public catalog, a successful text request, or a plan
-name alone does not establish that access. The separate **ChatGPT (Native OAuth)**
-provider does not supply the Codex session used by this image source.
+O acesso a imagens é separado do acesso a texto: o modelo Responses selecionado e a
+conta conectada precisam ter permissão para usar `image_generation` na rota do Codex.
+A presença de um modelo no catálogo público, uma requisição de texto bem-sucedida ou só o nome
+do plano não comprovam esse acesso. O provider separado **ChatGPT (Native OAuth)**
+não fornece a sessão do Codex usada por esta fonte de imagens.
 
-Sign in once through **OpenAI - Codex** in the WebUI, then run the acceptance
-script from the same installation and runtime directory. If using `MPT_HOME`,
-keep the same value for the WebUI and the script. Install the locked dependencies
-first with `uv sync --frozen`; FFmpeg must be available through the application's
-normal FFmpeg configuration.
+Faça login uma vez pelo **OpenAI - Codex** na WebUI e depois rode o script de aceite
+a partir da mesma instalação e da mesma pasta do runtime. Se usar `MPT_HOME`,
+mantenha o mesmo valor para a WebUI e para o script. Instale antes as dependências travadas
+com `uv sync --frozen`; o FFmpeg precisa estar disponível pela configuração normal
+de FFmpeg do app.
 
 ```sh
 uv run python scripts/accept_codex_image.py --model "<exact Responses model ID>" --output storage/acceptance/codex-image.json --plan pro --confirm-image-generation
 ```
 
-`--model` is required and is sent unchanged. For example, to reproduce the
-reported rejection for `gpt-5.6-luna`, supply that exact ID. The script does not
-try other models or providers. `--plan` is optional, self-reported context; it is
-not a verified entitlement and does not guarantee image access.
+`--model` é obrigatório e é enviado sem alteração. Por exemplo, para reproduzir a
+recusa relatada para `gpt-5.6-luna`, informe exatamente esse ID. O script não
+tenta outros modelos nem providers. `--plan` é opcional e serve de contexto informado pelo próprio usuário; não
+é um direito de uso verificado e não garante acesso a imagens.
 
-`--confirm-image-generation` explicitly requests one real image using the shared
-account's allowance. There is no extra image generation for the static/zoom
-checks: both render the received PNG. The normal transport may refresh and retry
-once after an explicit HTTP 401. Other failures stop the run without regenerating.
-The request timeout defaults to 300 seconds (`--timeout`), and each render plus
-its decoding check is bounded to 120 seconds.
+`--confirm-image-generation` pede explicitamente uma imagem real usando a cota da
+conta compartilhada. Não há geração de imagem extra para as verificações estático/zoom:
+as duas renderizam o PNG recebido. O transporte normal pode fazer refresh e tentar de novo
+uma vez após um HTTP 401 explícito. Outras falhas encerram a execução sem gerar de novo.
+O timeout da requisição é de 300 segundos por padrão (`--timeout`), e cada renderização com
+sua verificação de decodificação tem limite de 120 segundos.
 
-The script uses `capture_context` → `generate_images_codex` → `request_image`.
-It reports success only after observing a completed response and completed image
-tool result, decoding the returned PNG, and decoding frames from both rendered
-two-second clips. The generated assets are written beside the JSON report.
+O script usa `capture_context` → `generate_images_codex` → `request_image`.
+Ele só informa sucesso depois de observar uma resposta concluída e um resultado concluído
+da ferramenta de imagem, decodificar o PNG retornado e decodificar frames dos dois
+clipes renderizados de dois segundos. Os arquivos gerados são gravados ao lado do relatório JSON.
 
-The report contains the exact requested model, OS/Python/package/FFmpeg versions,
-source revision, HTTP status and request IDs where available, response/tool IDs
-and completion state, image size/hash/dimensions, and static/zoom decoding and
-duration evidence. Missing server IDs remain absent or null. A failed request
-produces a nonzero exit status and a sanitized report; the known HTTP 400
-`tool_choice`/missing-image-tool rejection is identified without copying its raw
-body. Reports never include tokens, account IDs, authorization URLs, arbitrary
-prompts, image base64, or raw provider/transport exception messages.
+O relatório contém o modelo exato pedido, as versões de SO/Python/pacotes/FFmpeg,
+a revisão do código-fonte, o status HTTP e os IDs de requisição quando disponíveis, os IDs de resposta/ferramenta
+e o estado de conclusão, o tamanho/hash/dimensões da imagem e as evidências de decodificação e
+duração do estático/zoom. IDs ausentes do servidor continuam ausentes ou null. Uma requisição com falha
+gera um código de saída diferente de zero e um relatório sanitizado; a conhecida recusa HTTP 400
+de `tool_choice`/ferramenta de imagem ausente é identificada sem copiar o corpo
+bruto. Os relatórios nunca incluem tokens, IDs de conta, URLs de autorização, prompts
+arbitrários, base64 da imagem nem mensagens brutas de exceção do provider/transporte.
 
-Share the JSON report after inspection; keep credentials and generated media out
-of commits. A successful report establishes that model/account combination at
-that time, not availability for every account or model.
+Compartilhe o relatório JSON depois de conferi-lo; mantenha credenciais e mídia gerada fora
+dos commits. Um relatório bem-sucedido comprova aquela combinação de modelo e conta naquele
+momento, não a disponibilidade para todas as contas ou modelos.
 
-### Recorded live image acceptance
+### Aceite registrado de imagem real
 
-The normal image material path was tested with an existing Codex device-code
-session and a self-reported Pro plan. These reports record successful generation,
-response/tool IDs, decoded PNG hashes and dimensions, and decoded two-second
-static/zoom renders. They contain no credentials or account identifiers:
+O caminho normal de materiais de imagem foi testado com uma sessão existente de código de dispositivo do Codex
+e um plano Pro informado pelo próprio usuário. Estes relatórios registram geração bem-sucedida,
+IDs de resposta/ferramenta, hashes e dimensões dos PNGs decodificados e renderizações estático/zoom
+de dois segundos decodificadas. Eles não contêm credenciais nem identificadores de conta:
 
-- [gpt-5.6-luna acceptance](validation/codex-image-gpt-5.6-luna-2026-10-28.json)
-- [gpt-6-luna acceptance](validation/codex-image-gpt-6-luna-2026-10-28.json)
+- [Aceite do gpt-5.6-luna](validation/codex-image-gpt-5.6-luna-2026-10-28.json)
+- [Aceite do gpt-6-luna](validation/codex-image-gpt-6-luna-2026-10-28.json)
 
-Each report identifies the clean source commit and relevant runtime versions.
-Neither response supplied a request-ID header. Success on this account does not
-establish access for every account or explain a different installation's HTTP
-400. The acceptance script preserves a bounded, sanitized failure classification
-when an endpoint rejects the same request; it never switches models automatically.
+Cada relatório identifica o commit limpo do código-fonte e as versões de runtime relevantes.
+Nenhuma das respostas trouxe cabeçalho de ID de requisição. O sucesso nesta conta não
+comprova acesso para todas as contas nem explica o HTTP 400 de outra instalação.
+O script de aceite preserva uma classificação de falha limitada e sanitizada
+quando um endpoint recusa a mesma requisição; ele nunca troca de modelo automaticamente.

@@ -15,7 +15,7 @@ from app.controllers.v1 import video as video_controller
 from app.models.schema import TaskVideoRequest
 from app.services import voice
 
-DEFAULT_VOICE_NAME = "zh-CN-XiaoxiaoNeural-Female"
+DEFAULT_VOICE_NAME = "pt-BR-FranciscaNeural-Female"
 
 
 @pytest.fixture

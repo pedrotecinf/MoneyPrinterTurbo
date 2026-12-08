@@ -345,10 +345,10 @@ class TestRedisTaskManager(unittest.TestCase):
         VideoParams, then failed at the audio stage.
         """
         for voice_name, expected_voice in (
-            (None, "zh-CN-XiaoxiaoNeural"),
-            ("", "zh-CN-XiaoxiaoNeural"),
-            ("   ", "zh-CN-XiaoxiaoNeural"),
-            ("\t\n", "zh-CN-XiaoxiaoNeural"),
+            (None, "pt-BR-FranciscaNeural"),
+            ("", "pt-BR-FranciscaNeural"),
+            ("   ", "pt-BR-FranciscaNeural"),
+            ("\t\n", "pt-BR-FranciscaNeural"),
             (" en-GB-SoniaNeural-Female ", "en-GB-SoniaNeural"),
         ):
             with self.subTest(voice_name=voice_name, expected_voice=expected_voice):
